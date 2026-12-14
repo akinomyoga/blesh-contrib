@@ -93,6 +93,49 @@ function ble/contrib/integration:fzf/.is-printf-dsr5 {
     ble/string#match "${FUNCNAME[2]#ble/function#advice/original:}" '^__?(fzf|skim)_'
 }
 
+## @fn ble/contrib/integration:fzf/strip-dsr-handshake name...
+##   Remove the DSR(5) handshake from the specified completion functions.
+##
+##   fzf's completion scripts send a device status report request
+##   « printf '\e[5n' » and bind the response « ESC [ 0 n » to redraw the
+##   line (to refresh the command line after fzf exits).  Under ble.sh,
+##   the command line is redrawn by "ble/textarea#invalidate", and the
+##   DSR response coming back from the terminal would be regarded as
+##   pending user input, which cancels the completion and prints
+##   "unbound keyseq: dsr0".  (Terminals such as xterm and konsole reply
+##   to DSR(5), while alacritty does not.)
+##
+##   The handshake was previously suppressed by wrapping the "printf"
+##   and "bind" functions (see ".is-printf-dsr5" and ".is-bind-dsr0"),
+##   but this suppression fails when the calls are qualified with
+##   "builtin" (fzf >= 0.70.0, junegunn/fzf#4684) since "builtin"
+##   bypasses function wrappers.  Instead, we strip the handshake
+##   statements from the function bodies, which works regardless of how
+##   the calls are qualified.  If the statements are not found (e.g., if
+##   fzf changes the syntax), the functions are left unchanged.
+##
+##   This should be called before "ble/function#advice" is applied to
+##   the functions, since the advice machinery moves the original
+##   function bodies to "ble/function#advice/original:" names.  For the
+##   same reason, functions that are already advised are also handled.
+##   @param[in] name
+##     Name(s) of the completion functions to patch.
+function ble/contrib/integration:fzf/strip-dsr-handshake {
+  local name name2 def stripped
+  local req=$'printf \'\\e[5n\''
+  local resp=$'bind \'"\\e[0n": redraw-current-line\''
+  for name; do
+    for name2 in "$name" "ble/function#advice/original:$name"; do
+      local def
+      ble/function#getdef "$name2" || continue
+      stripped=${def//"$req"/:}
+      stripped=${stripped//"$resp"/:}
+      [[ $stripped == "$def" ]] || ble/function#evaldef "$stripped"
+    done
+  done
+  return 0
+}
+
 function ble/contrib/integration:fzf/complete.advice {
   local opts=${1-}
 

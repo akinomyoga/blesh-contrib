@@ -21,6 +21,10 @@ blehook/eval-after-load complete 'builtin unset -f ble/cmdinfo/complete:cd'
 
 # patch fzf functions
 ble-import contrib/integration/fzf.common
+# Strip the DSR(5) handshake from the function bodies before applying the
+# advices, since "builtin printf '\e[5n'" (fzf >= 0.70.0) bypasses the
+# function wrappers that suppress the request.  See "strip-dsr-handshake".
+ble/contrib/integration:fzf/strip-dsr-handshake __fzf_generic_path_completion _fzf_complete
 ble/function#advice -f around __fzf_generic_path_completion  'ble/contrib/integration:fzf/complete.advice'
 ble/function#advice -f around _fzf_complete                  'ble/contrib/integration:fzf/complete.advice keep-stdin'
 ble/function#advice -f around _fzf_complete_kill             'ble/contrib/integration:fzf/complete.advice'
