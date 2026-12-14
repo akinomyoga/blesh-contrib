@@ -21,6 +21,10 @@ blehook/eval-after-load complete 'builtin unset -f ble/cmdinfo/complete:cd'
 # to "skim/shell/key-bindings.bash".  See "skim-key-bindings.bash" for details.
 if ble/is-function _skim_handle_dynamic_completion; then
   ble-import contrib/integration/fzf.common
+  # Strip the DSR(5) handshake from the skim completion functions for
+  # future-proofing (skim currently does not send it, unlike fzf >= 0.70.0).
+  # See "strip-dsr-handshake" in fzf.common.bash.
+  ble/contrib/integration:fzf/strip-dsr-handshake __skim_generic_path_completion _skim_complete
   ble/function#advice -f around __skim_generic_path_completion  'ble/contrib/integration:fzf/complete.advice'
   ble/function#advice -f around _skim_complete                  'ble/contrib/integration:fzf/complete.advice keep-stdin'
   ble/function#advice -f around _skim_complete_kill             'ble/contrib/integration:fzf/complete.advice'
