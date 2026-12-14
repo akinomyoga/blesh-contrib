@@ -126,7 +126,6 @@ function ble/contrib/integration:fzf/strip-dsr-handshake {
   local resp=$'bind \'"\\e[0n": redraw-current-line\''
   for name; do
     for name2 in "$name" "ble/function#advice/original:$name"; do
-      local def
       ble/function#getdef "$name2" || continue
       stripped=${def//"$req"/:}
       stripped=${stripped//"$resp"/:}
