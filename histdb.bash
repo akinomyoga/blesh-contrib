@@ -248,7 +248,7 @@ function ble/histdb/sqlite3.open {
         tty)
       VALUES(
         '${session_id//$q/$qq}', '${$//$q/$qq}', '${PPID//$q/$qq}',
-        '${hostname//$q/$q}', '${user//$q/$qq}', '${UID//$q/$qq}', '${EUID/$q/$qq}', '${groups//$q/$qq}',
+        '${hostname//$q/$qq}', '${user//$q/$qq}', '${UID//$q/$qq}', '${EUID//$q/$qq}', '${groups//$q/$qq}',
         '${start_time//$q/$qq}', '${PWD//$q/$qq}',
         '${BASH//$q/$qq}', '${BASH_VERSION//$q/$qq}', '${SHLVL//$q/$qq}',
         '${_ble_base_blesh//$q/$qq}', '${BLE_VERSION//$q/$qq}',
